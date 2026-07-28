@@ -59,7 +59,7 @@ export default function Dashboard() {
       {/* Header with Clock and User Name */}
       <section className="flex flex-wrap justify-between items-center px-1 gap-3 sm:gap-4">
         <div className="space-y-1 min-w-0">
-          <div className="inline-flex items-center bg-gradient-to-r from-primary/15 via-primary/10 to-primary/20 text-primary px-5 py-2.5 rounded-2xl text-lg sm:text-xl font-black border-2 border-primary/30 shadow-lg tracking-tight whitespace-nowrap">
+          <div className="inline-flex items-center bg-gradient-to-r from-green-100 via-green-50 to-green-100 text-green-700 px-5 py-2.5 rounded-2xl text-lg sm:text-xl font-black border-2 border-green-400 shadow-lg tracking-tight whitespace-nowrap">
             {settings.userName || 'Dhananjoy Kumar Roy'}
           </div>
         </div>
