@@ -40,7 +40,7 @@ const defaultIncomeCategories = ['বেতন', 'বোনাস', 'উপহ�
 const defaultExpenseCategories = ['খাবার', 'পরিবহন', 'বাসা ভাড়া', 'ইউটিলিটি', 'বিনোদন', 'অন্যান্য'];
 
 const defaultSettings: UserSettings = {
-  userName: 'ব্যবহারকারী',
+  userName: 'Dhananjoy Kumar Roy',
   email: '',
   mobile: '',
   currency: '৳',
@@ -79,7 +79,7 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
     if (!settingsLoading && !remoteSettings && user && settingsDocRef) {
       const initialSettings: UserSettings = {
         ...defaultSettings,
-        userName: user.displayName || 'ব্যবহারকারী',
+        userName: user.displayName || 'Dhananjoy Kumar Roy',
         email: user.email || '',
         isAdmin: true,
       };
