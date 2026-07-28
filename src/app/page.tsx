@@ -57,9 +57,9 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 pb-20 animate-in fade-in duration-500">
       {/* Header with Clock and User Name */}
-      <section className="flex justify-between items-center px-1 gap-2 sm:gap-4">
+      <section className="flex flex-wrap justify-between items-center px-1 gap-3 sm:gap-4">
         <div className="space-y-1 min-w-0">
-          <div className="inline-flex items-center bg-primary/10 text-primary px-4 py-2 rounded-full text-xs sm:text-sm font-black border-2 border-primary/20 shadow-md whitespace-nowrap">
+          <div className="inline-flex items-center bg-gradient-to-r from-primary/15 via-primary/10 to-primary/20 text-primary px-5 py-2.5 rounded-2xl text-lg sm:text-xl font-black border-2 border-primary/30 shadow-lg tracking-tight whitespace-nowrap">
             {settings.userName || 'Dhananjoy Kumar Roy'}
           </div>
         </div>
