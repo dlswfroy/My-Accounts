@@ -1,13 +1,13 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useTransactions } from '@/components/providers/TransactionProvider';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Trash2, Tag, ShoppingCart, Image as ImageIcon, Users } from 'lucide-react';
+import { Plus, Trash2, Tag, ShoppingCart, Image as ImageIcon, Users, Upload, X, Eye } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { 
   AlertDialog, 
@@ -28,6 +28,10 @@ import { bn } from 'date-fns/locale';
 export default function MyExpenses() {
   const { transactions, settings, addTransaction, deleteTransaction } = useTransactions();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [formData, setFormData] = useState({
     amount: '',
     category: '',
@@ -38,6 +42,26 @@ export default function MyExpenses() {
   });
 
   const expenseTransactions = transactions.filter(t => t.type === 'expense');
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 1024 * 1024) { // 1MB Limit for Base64 storage
+        alert("ফাইলের সাইজ ১ মেগাবাইটের বেশি হওয়া যাবে না।");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, receiptUrl: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeReceipt = () => {
+    setFormData({ ...formData, receiptUrl: '' });
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,19 +144,41 @@ export default function MyExpenses() {
                   onChange={e => setFormData({...formData, purpose: e.target.value})}
                 />
               </div>
+              
               <div className="space-y-2">
-                <Label htmlFor="receiptUrl">রসিদ/ভাউচার ইউআরএল (ঐচ্ছিক)</Label>
-                <div className="relative">
-                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input 
-                    id="receiptUrl" 
-                    placeholder="https://image-link.com" 
-                    className="pl-9"
-                    value={formData.receiptUrl}
-                    onChange={e => setFormData({...formData, receiptUrl: e.target.value})}
-                  />
+                <Label>রসিদ/ভাউচার আপলোড (ঐচ্ছিক)</Label>
+                <div className="flex flex-col gap-3">
+                  {!formData.receiptUrl ? (
+                    <div 
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-muted rounded-xl p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-muted/30 transition-colors"
+                    >
+                      <Upload className="w-6 h-6 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">ছবি তুলুন বা ফাইল আপলোড করুন</span>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef}
+                        className="hidden" 
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handleFileChange}
+                      />
+                    </div>
+                  ) : (
+                    <div className="relative w-full aspect-video rounded-xl overflow-hidden border">
+                      <img src={formData.receiptUrl} alt="Receipt Preview" className="w-full h-full object-cover" />
+                      <button 
+                        type="button"
+                        onClick={removeReceipt}
+                        className="absolute top-2 right-2 bg-primary text-white p-1 rounded-full shadow-lg"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
+
               <div className="flex items-center space-x-2 py-2">
                 <Checkbox 
                   id="isShared" 
@@ -173,7 +219,17 @@ export default function MyExpenses() {
                   <div className="flex items-center gap-2">
                     <p className="font-semibold text-sm">{t.category}</p>
                     {t.isShared && <Users className="w-3 h-3 text-primary" />}
-                    {t.receiptUrl && <ImageIcon className="w-3 h-3 text-muted-foreground" />}
+                    {t.receiptUrl && (
+                      <button 
+                        onClick={() => {
+                          setSelectedImage(t.receiptUrl!);
+                          setIsPreviewOpen(true);
+                        }}
+                        className="p-1 hover:bg-muted rounded"
+                      >
+                        <ImageIcon className="w-3 h-3 text-primary" />
+                      </button>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {format(new Date(t.date), 'dd MMMM, yyyy', { locale: bn })}
@@ -226,6 +282,22 @@ export default function MyExpenses() {
           </div>
         )}
       </div>
+
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="max-w-[95vw] sm:max-w-[500px] p-0 overflow-hidden rounded-2xl">
+          {selectedImage && (
+            <div className="relative">
+              <img src={selectedImage} alt="Receipt" className="w-full h-auto max-h-[80vh] object-contain" />
+              <div className="p-4 bg-white/90 absolute bottom-0 left-0 right-0 flex justify-between items-center backdrop-blur-sm">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">রসিদ/ভাউচার প্রিভিউ</span>
+                <Button variant="ghost" size="sm" onClick={() => setIsPreviewOpen(false)} className="rounded-full h-8 w-8 p-0">
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

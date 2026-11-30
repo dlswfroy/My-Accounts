@@ -5,16 +5,19 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useTransactions } from '@/components/providers/TransactionProvider';
 import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowUpCircle, ArrowDownCircle, BookOpen, Search, Wallet, HandCoins, Calendar as CalendarIcon } from 'lucide-react';
+import { ArrowUpCircle, ArrowDownCircle, BookOpen, Search, Wallet, HandCoins, Calendar as CalendarIcon, Image as ImageIcon, X } from 'lucide-react';
 import { format, parseISO, isWithinInterval, startOfMonth, endOfMonth } from 'date-fns';
 import { bn } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 export default function CashbookPage() {
   const { transactions, loans, settings, isLoading } = useTransactions();
   const [selectedSector, setSelectedSector] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState<string>(format(now, 'MM'));
@@ -123,7 +126,6 @@ export default function CashbookPage() {
           <h1 className="text-2xl font-black text-primary uppercase tracking-tight">ক্যাশ বুক</h1>
         </div>
 
-        {/* Date Filters */}
         <div className="grid grid-cols-2 gap-2">
           <div className="flex items-center bg-white p-1 rounded-2xl border-2 border-primary/5 shadow-sm">
             <CalendarIcon className="w-4 h-4 text-primary ml-2 hidden sm:block" />
@@ -182,7 +184,6 @@ export default function CashbookPage() {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 gap-4">
         {isLoanSector ? (
           <div className="space-y-4">
@@ -257,7 +258,6 @@ export default function CashbookPage() {
         )}
       </div>
 
-      {/* Transaction List */}
       <section className="space-y-3">
         <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] px-1 flex items-center gap-2">
           লেনদেন সমূহ {filteredData.transactions.length > 0 && <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[8px]">{filteredData.transactions.length}</span>}
@@ -275,7 +275,20 @@ export default function CashbookPage() {
                   {t.type === 'income' ? <ArrowUpCircle className="w-5 h-5" /> : <ArrowDownCircle className="w-5 h-5" />}
                 </div>
                 <div>
-                  <p className="font-black text-sm text-foreground">{t.category}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-black text-sm text-foreground">{t.category}</p>
+                    {t.receiptUrl && (
+                      <button 
+                        onClick={() => {
+                          setSelectedImage(t.receiptUrl!);
+                          setIsPreviewOpen(true);
+                        }}
+                        className="p-1 hover:bg-muted rounded"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5 text-primary" />
+                      </button>
+                    )}
+                  </div>
                   <p className="text-[9px] font-bold text-muted-foreground">
                     {format(new Date(t.date), 'dd MMM, yyyy', { locale: bn })}
                     {t.purpose && <span className="opacity-50"> | {t.purpose}</span>}
@@ -289,6 +302,22 @@ export default function CashbookPage() {
           ))
         )}
       </section>
+
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="max-w-[95vw] sm:max-w-[500px] p-0 overflow-hidden rounded-2xl">
+          {selectedImage && (
+            <div className="relative">
+              <img src={selectedImage} alt="Receipt" className="w-full h-auto max-h-[80vh] object-contain" />
+              <div className="p-4 bg-white/90 absolute bottom-0 left-0 right-0 flex justify-between items-center backdrop-blur-sm">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">রসিদ/ভাউচার প্রিভিউ</span>
+                <button onClick={() => setIsPreviewOpen(false)} className="p-1">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
