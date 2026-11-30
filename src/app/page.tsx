@@ -80,8 +80,8 @@ export default function Dashboard() {
     <div className="w-full space-y-6 animate-in fade-in duration-500">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         
-        {/* Left Part: Monthly Pie Chart */}
-        <Card className="bg-white border-2 border-primary/5 shadow-md rounded-[2rem] p-6 flex flex-col h-full">
+        {/* Left Part: Monthly Pie Chart with 3D Effect & Border */}
+        <Card className="bg-white border-2 border-primary/10 shadow-2xl rounded-[2rem] p-6 flex flex-col h-full transform transition-transform hover:scale-[1.02]">
           <h2 className="text-xs font-black text-foreground tracking-widest uppercase mb-4 flex items-center gap-2">
             <PieChartIcon className="w-4 h-4 text-primary" /> মাসিক আয়-ব্যয় চিত্র
           </h2>
@@ -120,7 +120,7 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Middle Part: Name, Clock, Balance (Version 89c33c8 design) */}
+        {/* Middle Part: Name, Clock, Balance (3D & Red Border) */}
         <div className="space-y-6 flex flex-col items-center">
           <section className="flex flex-col items-center gap-4 w-full">
             <div className="inline-flex items-center bg-gradient-to-r from-green-100 via-green-50 to-green-100 text-green-700 px-6 py-2.5 rounded-2xl text-xl font-black border-2 border-green-400 shadow-lg tracking-tight whitespace-nowrap">
@@ -167,7 +167,6 @@ export default function Dashboard() {
             </div>
           </section>
 
-          {/* Upcoming Loan Alerts (Middle column) */}
           {upcomingLoanAlerts.length > 0 && (
             <div className="w-full space-y-3">
               {upcomingLoanAlerts.map(loan => {
@@ -194,8 +193,8 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Right Part: Daily Graph */}
-        <Card className="bg-white border-2 border-primary/5 shadow-md rounded-[2rem] p-6 flex flex-col h-full">
+        {/* Right Part: Daily Graph with 3D Effect & Border */}
+        <Card className="bg-white border-2 border-primary/10 shadow-2xl rounded-[2rem] p-6 flex flex-col h-full transform transition-transform hover:scale-[1.02]">
           <h2 className="text-xs font-black text-foreground tracking-widest uppercase mb-4 flex items-center gap-2">
             <BarChartIcon className="w-4 h-4 text-primary" /> আজকের আয়-ব্যয় গ্রাফ
           </h2>
@@ -227,11 +226,11 @@ export default function Dashboard() {
 
       {/* Mini Stats Grid (Bottom) */}
       <div className="grid grid-cols-2 gap-4">
-        <Card className="bg-white border-2 border-green-100 shadow-md rounded-[2rem] p-5">
+        <Card className="bg-white border-2 border-green-100 shadow-xl rounded-[2rem] p-5 transform transition-transform hover:scale-[1.02]">
           <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-2 flex justify-between items-center">নগদ জমা <ArrowUpCircle className="w-5 h-5 text-green-600" /></p>
           <p className="text-2xl font-black text-green-600 tracking-tighter">{settings.currency}{cashBalance.toLocaleString()}</p>
         </Card>
-        <Card className="bg-white border-2 border-primary/10 shadow-md rounded-[2rem] p-5">
+        <Card className="bg-white border-2 border-primary/10 shadow-xl rounded-[2rem] p-5 transform transition-transform hover:scale-[1.02]">
           <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-2 flex justify-between items-center">বকেয়া ঋণ <HandCoins className="w-5 h-5 text-primary" /></p>
           <p className="text-2xl font-black text-primary tracking-tighter">{settings.currency}{currentDebt.toLocaleString()}</p>
         </Card>
