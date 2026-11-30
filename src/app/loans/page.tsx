@@ -50,15 +50,18 @@ export default function LoansPage() {
     e.preventDefault();
     if (!loanForm.personName || !loanForm.totalAmount) return;
 
-    addLoan({
+    const newLoanData: any = {
       personName: loanForm.personName,
       totalAmount: parseFloat(loanForm.totalAmount),
       date: loanForm.date,
-      dueDate: loanForm.dueDate || undefined,
       note: loanForm.note,
-      installmentAmount: loanForm.installmentAmount ? parseFloat(loanForm.installmentAmount) : undefined,
       isShared: loanForm.isShared
-    });
+    };
+
+    if (loanForm.dueDate) newLoanData.dueDate = loanForm.dueDate;
+    if (loanForm.installmentAmount) newLoanData.installmentAmount = parseFloat(loanForm.installmentAmount);
+
+    addLoan(newLoanData);
 
     setLoanForm({
       personName: '',
@@ -76,15 +79,18 @@ export default function LoansPage() {
     e.preventDefault();
     if (!selectedLoanId || !loanForm.personName || !loanForm.totalAmount) return;
 
-    updateLoan(selectedLoanId, {
+    const updatedLoanData: any = {
       personName: loanForm.personName,
       totalAmount: parseFloat(loanForm.totalAmount),
       date: loanForm.date,
-      dueDate: loanForm.dueDate || undefined,
       note: loanForm.note,
-      installmentAmount: loanForm.installmentAmount ? parseFloat(loanForm.installmentAmount) : undefined,
       isShared: loanForm.isShared
-    });
+    };
+
+    if (loanForm.dueDate) updatedLoanData.dueDate = loanForm.dueDate;
+    if (loanForm.installmentAmount) updatedLoanData.installmentAmount = parseFloat(loanForm.installmentAmount);
+
+    updateLoan(selectedLoanId, updatedLoanData);
 
     setIsEditDialogOpen(false);
     setSelectedLoanId(null);
