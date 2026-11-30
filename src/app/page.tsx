@@ -80,8 +80,31 @@ export default function Dashboard() {
     <div className="w-full space-y-6 animate-in fade-in duration-500">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         
-        {/* Left Part: Monthly Pie Chart with 3D Effect & Border */}
-        <Card className="bg-white border-2 border-primary/10 shadow-2xl rounded-[2rem] p-6 flex flex-col h-full transform transition-transform hover:scale-[1.02]">
+        {/* Identity (Name and Clock) - Mobile: 1st, Desktop: 2nd col */}
+        <section className="flex flex-col items-center gap-4 w-full order-1 md:order-2 md:col-start-2">
+          <div className="inline-flex items-center bg-gradient-to-r from-green-100 via-green-50 to-green-100 text-green-700 px-6 py-2.5 rounded-2xl text-xl font-black border-2 border-green-400 shadow-lg tracking-tight whitespace-nowrap">
+            {settings.userName || 'Dhananjoy Kumar Roy'}
+          </div>
+          {currentTime && (
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-3 bg-primary px-5 py-2 rounded-2xl border-2 border-white shadow-[0_0_20px_rgba(34,197,94,0.6)] text-white">
+                <Clock className="w-6 h-6" />
+                <span className="text-2xl font-black tracking-tighter tabular-nums">
+                  {format(currentTime, 'hh:mm:ss a')}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <CalendarIcon className="w-4 h-4" />
+                <span className="text-xs font-black uppercase tracking-wider">
+                  {format(currentTime, 'EEEE, dd MMMM yyyy', { locale: bn })}
+                </span>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Left Part: Monthly Pie Chart - Mobile: 2nd, Desktop: 1st col */}
+        <Card className="bg-white border-2 border-primary/10 shadow-2xl rounded-[2rem] p-6 flex flex-col h-full transform transition-transform hover:scale-[1.02] order-2 md:order-1 md:col-start-1 md:row-start-1 md:row-span-2">
           <h2 className="text-xs font-black text-foreground tracking-widest uppercase mb-4 flex items-center gap-2">
             <PieChartIcon className="w-4 h-4 text-primary" /> মাসিক আয়-ব্যয় চিত্র
           </h2>
@@ -120,30 +143,8 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Middle Part: Name, Clock, Balance (3D & Red Border) */}
-        <div className="space-y-6 flex flex-col items-center">
-          <section className="flex flex-col items-center gap-4 w-full">
-            <div className="inline-flex items-center bg-gradient-to-r from-green-100 via-green-50 to-green-100 text-green-700 px-6 py-2.5 rounded-2xl text-xl font-black border-2 border-green-400 shadow-lg tracking-tight whitespace-nowrap">
-              {settings.userName || 'Dhananjoy Kumar Roy'}
-            </div>
-            {currentTime && (
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center gap-3 bg-primary px-5 py-2 rounded-2xl border-2 border-white shadow-[0_0_20px_rgba(34,197,94,0.6)] text-white">
-                  <Clock className="w-6 h-6" />
-                  <span className="text-2xl font-black tracking-tighter tabular-nums">
-                    {format(currentTime, 'hh:mm:ss a')}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <CalendarIcon className="w-4 h-4" />
-                  <span className="text-xs font-black uppercase tracking-wider">
-                    {format(currentTime, 'EEEE, dd MMMM yyyy', { locale: bn })}
-                  </span>
-                </div>
-              </div>
-            )}
-          </section>
-
+        {/* Middle Part: Balance and Alerts - Mobile: 3rd, Desktop: 2nd col */}
+        <div className="space-y-6 flex flex-col items-center w-full order-3 md:order-2 md:col-start-2">
           <section className="w-full">
             <div className="bg-white p-6 rounded-[2rem] shadow-2xl relative overflow-hidden border-4 border-primary w-full transform transition-transform hover:scale-[1.02]">
               <div className="absolute top-0 right-0 p-4 opacity-15">
@@ -193,8 +194,8 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Right Part: Daily Graph with 3D Effect & Border */}
-        <Card className="bg-white border-2 border-primary/10 shadow-2xl rounded-[2rem] p-6 flex flex-col h-full transform transition-transform hover:scale-[1.02]">
+        {/* Right Part: Daily Graph - Mobile: 4th, Desktop: 3rd col */}
+        <Card className="bg-white border-2 border-primary/10 shadow-2xl rounded-[2rem] p-6 flex flex-col h-full transform transition-transform hover:scale-[1.02] order-4 md:order-3 md:col-start-3 md:row-start-1 md:row-span-2">
           <h2 className="text-xs font-black text-foreground tracking-widest uppercase mb-4 flex items-center gap-2">
             <BarChartIcon className="w-4 h-4 text-primary" /> আজকের আয়-ব্যয় গ্রাফ
           </h2>
