@@ -27,6 +27,23 @@ export interface Loan {
   isShared?: boolean;
 }
 
+export interface Subscription {
+  id: string;
+  name: string;
+  amount: number;
+  billingCycle: 'monthly' | 'yearly';
+  nextBillingDate: string;
+  category: string;
+  createdAt: number;
+}
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  role: string;
+  addedAt: number;
+}
+
 export interface UserSettings {
   userName: string;
   email: string;

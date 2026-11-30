@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, TrendingUp, TrendingDown, BookOpen, Settings, HandCoins, ChartPie } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, TrendingDown, BookOpen, Settings, HandCoins, ChartPie, RefreshCw, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -14,6 +14,8 @@ const navItems = [
   { label: 'ক্যাশ বুক', icon: BookOpen, href: '/cashbook' },
   { label: 'রিপোর্ট', icon: ChartPie, href: '/reports' },
   { label: 'ঋণ', icon: HandCoins, href: '/loans' },
+  { label: 'সাব', icon: RefreshCw, href: '/subscriptions' },
+  { label: 'ফ্যামিলি', icon: Users, href: '/family' },
   { label: 'সেটিং', icon: Settings, href: '/settings' },
 ];
 
@@ -29,12 +31,12 @@ export function BottomNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 transition-all duration-300 px-2 py-1 rounded-xl min-w-[55px]",
+              "flex flex-col items-center justify-center gap-0.5 transition-all duration-300 px-2 py-1 rounded-xl min-w-[50px]",
               isActive ? "bg-white text-primary scale-110 shadow-lg" : "opacity-100 hover:bg-white/10"
             )}
           >
-            <item.icon className={cn("w-5 h-5", isActive ? "stroke-[3px]" : "stroke-[2.5px]")} />
-            <span className={cn("text-[9px] font-black whitespace-nowrap uppercase tracking-tighter")}>
+            <item.icon className={cn("w-4 h-4", isActive ? "stroke-[3px]" : "stroke-[2.5px]")} />
+            <span className={cn("text-[8px] font-black whitespace-nowrap uppercase tracking-tighter")}>
               {item.label}
             </span>
           </Link>

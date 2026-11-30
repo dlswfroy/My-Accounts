@@ -2,7 +2,7 @@
 "use client"
 
 import React, { createContext, useContext, useMemo, useEffect } from 'react';
-import { Transaction, UserSettings, Loan } from '@/lib/types';
+import { Transaction, UserSettings, Loan, Subscription, FamilyMember } from '@/lib/types';
 import { 
   useCollection, 
   useDoc, 
@@ -25,6 +25,8 @@ import { FirestorePermissionError } from '@/firebase/errors';
 interface TransactionContextType {
   transactions: Transaction[];
   loans: Loan[];
+  subscriptions: Subscription[];
+  familyMembers: FamilyMember[];
   settings: UserSettings;
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void;
   deleteTransaction: (id: string) => void;
@@ -32,6 +34,10 @@ interface TransactionContextType {
   updateLoan: (loanId: string, updates: Partial<Loan>) => void;
   updateLoanPayment: (loanId: string, amount: number, nextDueDate?: string) => void;
   deleteLoan: (id: string) => void;
+  addSubscription: (sub: Omit<Subscription, 'id' | 'createdAt'>) => void;
+  deleteSubscription: (id: string) => void;
+  addFamilyMember: (member: Omit<FamilyMember, 'id' | 'addedAt'>) => void;
+  deleteFamilyMember: (id: string) => void;
   updateSettings: (settings: Partial<UserSettings>) => void;
   isLoading: boolean;
 }
@@ -66,6 +72,16 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
     return query(collection(db, 'users', user.uid, 'loans'), orderBy('createdAt', 'desc'));
   }, [db, user]);
 
+  const subsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, 'users', user.uid, 'subscriptions'), orderBy('createdAt', 'desc'));
+  }, [db, user]);
+
+  const familyQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, 'users', user.uid, 'family'), orderBy('addedAt', 'desc'));
+  }, [db, user]);
+
   const settingsDocRef = useMemo(() => {
     if (!db || !user) return null;
     return doc(db, 'users', user.uid, 'settings', 'profile');
@@ -73,6 +89,8 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
 
   const { data: transactions = [], loading: txLoading } = useCollection<Transaction>(transactionsQuery);
   const { data: loans = [], loading: loanLoading } = useCollection<Loan>(loansQuery);
+  const { data: subscriptions = [], loading: subLoading } = useCollection<Subscription>(subsQuery);
+  const { data: familyMembers = [], loading: familyLoading } = useCollection<FamilyMember>(familyQuery);
   const { data: remoteSettings, loading: settingsLoading } = useDoc<UserSettings>(settingsDocRef);
 
   useEffect(() => {
@@ -101,7 +119,7 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
     };
   }, [remoteSettings, user]);
 
-  const isLoading = userLoading || txLoading || loanLoading || settingsLoading;
+  const isLoading = userLoading || txLoading || loanLoading || settingsLoading || subLoading || familyLoading;
 
   const addTransaction = (tx: Omit<Transaction, 'id' | 'createdAt'>) => {
     if (!db || !user) return;
@@ -147,6 +165,26 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
     deleteDoc(doc(db, 'users', user.uid, 'loans', id));
   };
 
+  const addSubscription = (sub: Omit<Subscription, 'id' | 'createdAt'>) => {
+    if (!db || !user) return;
+    addDoc(collection(db, 'users', user.uid, 'subscriptions'), { ...sub, createdAt: Date.now() });
+  };
+
+  const deleteSubscription = (id: string) => {
+    if (!db || !user) return;
+    deleteDoc(doc(db, 'users', user.uid, 'subscriptions', id));
+  };
+
+  const addFamilyMember = (member: Omit<FamilyMember, 'id' | 'addedAt'>) => {
+    if (!db || !user) return;
+    addDoc(collection(db, 'users', user.uid, 'family'), { ...member, addedAt: Date.now() });
+  };
+
+  const deleteFamilyMember = (id: string) => {
+    if (!db || !user) return;
+    deleteDoc(doc(db, 'users', user.uid, 'family', id));
+  };
+
   const updateSettings = (newSettings: Partial<UserSettings>) => {
     if (!db || !user || !settingsDocRef) return;
     setDoc(settingsDocRef, { ...settings, ...newSettings }, { merge: true });
@@ -154,8 +192,10 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
 
   return (
     <TransactionContext.Provider value={{ 
-      transactions, loans, settings, addTransaction, deleteTransaction, 
-      addLoan, updateLoan, updateLoanPayment, deleteLoan, updateSettings, isLoading 
+      transactions, loans, subscriptions, familyMembers, settings, addTransaction, deleteTransaction, 
+      addLoan, updateLoan, updateLoanPayment, deleteLoan, 
+      addSubscription, deleteSubscription, addFamilyMember, deleteFamilyMember,
+      updateSettings, isLoading 
     }}>
       {children}
     </TransactionContext.Provider>
