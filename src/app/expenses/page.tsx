@@ -46,13 +46,39 @@ export default function MyExpenses() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 1024 * 1024) { // 1MB Limit for Base64 storage
-        alert("ফাইলের সাইজ ১ মেগাবাইটের বেশি হওয়া যাবে না।");
-        return;
-      }
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData({ ...formData, receiptUrl: reader.result as string });
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          // Resize logic to maintain aspect ratio with a max dimension
+          const MAX_SIZE = 1000;
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height *= MAX_SIZE / width;
+              width = MAX_SIZE;
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height;
+              height = MAX_SIZE;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            // Compress quality to 0.6 (60%) to ensure it fits comfortably in storage
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+            setFormData({ ...formData, receiptUrl: compressedDataUrl });
+          }
+        };
+        img.src = event.target?.result as string;
       };
       reader.readAsDataURL(file);
     }
@@ -92,7 +118,7 @@ export default function MyExpenses() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold font-headline">আমার ব্যয়</h1>
+        <h1 className="text-2xl font-bold font-headline text-foreground">আমার ব্যয়</h1>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary/90 rounded-full w-12 h-12 p-0 shadow-lg">
@@ -146,7 +172,7 @@ export default function MyExpenses() {
               </div>
               
               <div className="space-y-2">
-                <Label>রসিদ/ভাউচার আপলোড (ঐচ্ছিক)</Label>
+                <Label>রসিদ/ভাউচার আপলোড (স্বয়ংক্রিয় কমপ্রেস হবে)</Label>
                 <div className="flex flex-col gap-3">
                   {!formData.receiptUrl ? (
                     <div 
