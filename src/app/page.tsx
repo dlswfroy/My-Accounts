@@ -4,12 +4,13 @@
 import React, { useState, useEffect } from 'react';
 import { useTransactions } from '@/components/providers/TransactionProvider';
 import { Card } from '@/components/ui/card';
-import { Wallet, ArrowUpCircle, HandCoins, AlertTriangle, Info, Loader2, Clock, Calendar as CalendarIcon, Target } from 'lucide-react';
+import { Wallet, ArrowUpCircle, HandCoins, AlertTriangle, Info, Loader2, Clock, Calendar as CalendarIcon, Target, PieChart as PieChartIcon } from 'lucide-react';
 import { differenceInDays, format } from 'date-fns';
 import { bn } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from 'recharts';
 
 export default function Dashboard() {
   const { transactions, loans, settings, isLoading } = useTransactions();
@@ -53,6 +54,29 @@ export default function Dashboard() {
     acc[t.category] = (acc[t.category] || 0) + t.amount;
     return acc;
   }, {} as Record<string, number>);
+
+  // calculations for Daily and Monthly stats
+  const todayDateStr = format(currentDate, 'yyyy-MM-dd');
+  const currentMonthStr = format(currentDate, 'yyyy-MM');
+
+  const todayIncome = transactions
+    .filter(t => t.type === 'income' && t.date === todayDateStr)
+    .reduce((sum, t) => sum + t.amount, 0);
+  const todayExpense = transactions
+    .filter(t => t.type === 'expense' && t.date === todayDateStr)
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const monthIncome = transactions
+    .filter(t => t.type === 'income' && t.date.startsWith(currentMonthStr))
+    .reduce((sum, t) => sum + t.amount, 0);
+  const monthExpense = transactions
+    .filter(t => t.type === 'expense' && t.date.startsWith(currentMonthStr))
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const monthChartData = [
+    { name: 'আয়', value: monthIncome },
+    { name: 'ব্যয়', value: monthExpense }
+  ].filter(d => d.value > 0);
 
   return (
     <div className="space-y-6 pb-20 animate-in fade-in duration-500">
@@ -103,6 +127,53 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Daily Income-Expense Info */}
+      <section className="px-1 grid grid-cols-2 gap-4">
+        <div className="bg-white p-5 rounded-2xl border-2 border-primary/5 shadow-md">
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">আজকের আয়</p>
+            <p className="text-2xl font-black text-green-600 tracking-tighter">{settings.currency}{todayIncome.toLocaleString()}</p>
+        </div>
+        <div className="bg-white p-5 rounded-2xl border-2 border-primary/5 shadow-md">
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">আজকের ব্যয়</p>
+            <p className="text-2xl font-black text-primary tracking-tighter">{settings.currency}{todayExpense.toLocaleString()}</p>
+        </div>
+      </section>
+
+      {/* Monthly Income-Expense Pie Chart */}
+      <section className="px-1">
+        <Card className="bg-white border-2 border-primary/5 shadow-xl rounded-[1.75rem] p-6">
+          <h2 className="text-xs font-black text-foreground tracking-widest uppercase mb-4 flex items-center gap-2">
+            <PieChartIcon className="w-4 h-4 text-primary" /> মাসিক আয়-ব্যয় চিত্র ({format(currentDate, 'MMMM', { locale: bn })})
+          </h2>
+          <div className="h-[220px] w-full">
+            {monthChartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={monthChartData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={75}
+                    paddingAngle={8}
+                    dataKey="value"
+                  >
+                    <Cell fill="#16a34a" strokeWidth={0} />
+                    <Cell fill="hsl(var(--primary))" strokeWidth={0} />
+                  </Pie>
+                  <RechartsTooltip 
+                    contentStyle={{ borderRadius: '1.25rem', border: 'none', boxShadow: '0 15px 35px rgba(0,0,0,0.1)', fontWeight: 'bold' }}
+                  />
+                  <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '11px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex items-center justify-center h-full text-muted-foreground text-[10px] font-black uppercase tracking-widest italic">এই মাসে তথ্য নেই</div>
+            )}
+          </div>
+        </Card>
       </section>
 
       {/* Upcoming Loans Alerts */}
