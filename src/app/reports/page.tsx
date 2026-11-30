@@ -4,12 +4,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTransactions } from '@/components/providers/TransactionProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PieChart as ChartIcon, HandCoins, TrendingDown, Wallet, Calendar as CalendarIcon } from 'lucide-react';
+import { PieChart as ChartIcon, HandCoins, TrendingDown, Wallet, Calendar as CalendarIcon, Filter, X } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { format, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
+import { format, startOfMonth, endOfMonth, isWithinInterval, parseISO, isAfter, isBefore } from 'date-fns';
 import { bn } from 'date-fns/locale';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function Reports() {
   const { transactions, loans, settings, isLoading } = useTransactions();
@@ -18,6 +20,12 @@ export default function Reports() {
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState<string>(format(now, 'MM'));
   const [selectedYear, setSelectedYear] = useState<string>(format(now, 'yyyy'));
+  
+  // Custom Filter State
+  const [useCustomFilter, setUseCustomFilter] = useState(false);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
   useEffect(() => {
     setIsMounted(true);
@@ -41,35 +49,44 @@ export default function Reports() {
   const years = useMemo(() => {
     const currentYear = new Date().getFullYear();
     const yearsSet = new Set<string>();
-    
-    // ২০২০ থেকে বর্তমান + ৫ বছর পর্যন্ত
     for (let y = 2020; y <= currentYear + 5; y++) {
       yearsSet.add(y.toString());
     }
-    
-    // লেনদেন বা ঋণের ডেটা থাকলে ওই বছরগুলোও যোগ হবে
     transactions.forEach(t => yearsSet.add(t.date.substring(0, 4)));
     loans.forEach(l => yearsSet.add(l.date.substring(0, 4)));
-    
     return Array.from(yearsSet).sort().reverse();
   }, [transactions, loans]);
 
+  const allCategories = useMemo(() => {
+    return Array.from(new Set([...settings.incomeCategories, ...settings.expenseCategories]));
+  }, [settings]);
+
   const filteredData = useMemo(() => {
-    const start = startOfMonth(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1));
-    const end = endOfMonth(start);
+    let txs = transactions;
+    let lns = loans;
 
-    const filteredTransactions = transactions.filter(t => {
-      const date = parseISO(t.date);
-      return isWithinInterval(date, { start, end });
-    });
+    if (useCustomFilter) {
+      if (startDate) {
+        txs = txs.filter(t => !isBefore(parseISO(t.date), parseISO(startDate)));
+        lns = lns.filter(l => !isBefore(parseISO(l.date), parseISO(startDate)));
+      }
+      if (endDate) {
+        txs = txs.filter(t => !isAfter(parseISO(t.date), parseISO(endDate)));
+        lns = lns.filter(l => !isAfter(parseISO(l.date), parseISO(endDate)));
+      }
+      if (selectedCategory !== "all") {
+        txs = txs.filter(t => t.category === selectedCategory);
+        lns = []; // Loans don't have categories in this context
+      }
+    } else {
+      const start = startOfMonth(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1));
+      const end = endOfMonth(start);
+      txs = transactions.filter(t => isWithinInterval(parseISO(t.date), { start, end }));
+      lns = loans.filter(l => isWithinInterval(parseISO(l.date), { start, end }));
+    }
 
-    const filteredLoans = loans.filter(l => {
-      const date = parseISO(l.date);
-      return isWithinInterval(date, { start, end });
-    });
-
-    return { transactions: filteredTransactions, loans: filteredLoans };
-  }, [selectedMonth, selectedYear, transactions, loans]);
+    return { transactions: txs, loans: lns };
+  }, [selectedMonth, selectedYear, useCustomFilter, startDate, endDate, selectedCategory, transactions, loans]);
 
   const stats = useMemo(() => {
     const totalIncome = filteredData.transactions
@@ -111,47 +128,84 @@ export default function Reports() {
   return (
     <div className="space-y-6 pb-6 animate-in fade-in duration-500">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <div className="bg-primary p-2 rounded-xl text-primary-foreground shadow-lg">
-            <ChartIcon className="w-6 h-6" />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary p-2 rounded-xl text-primary-foreground shadow-lg">
+              <ChartIcon className="w-6 h-6" />
+            </div>
+            <h1 className="text-2xl font-black font-headline text-primary uppercase">হিসাব রিপোর্ট</h1>
           </div>
-          <h1 className="text-2xl font-black font-headline text-primary uppercase">হিসাব রিপোর্ট</h1>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="rounded-xl border-2 border-primary/10 gap-2 h-10 px-4 font-bold"
+            onClick={() => setUseCustomFilter(!useCustomFilter)}
+          >
+            {useCustomFilter ? <X className="w-4 h-4" /> : <Filter className="w-4 h-4" />}
+            {useCustomFilter ? "বন্ধ করুন" : "ফিল্টার"}
+          </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          {/* মাস সিলেকশন */}
-          <div className="flex items-center bg-white p-1 rounded-2xl border-2 border-primary/5 shadow-sm">
-            <CalendarIcon className="w-4 h-4 text-primary ml-2 hidden sm:block" />
-            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-              <SelectTrigger className="border-none shadow-none focus:ring-0 font-bold text-sm h-10">
-                <SelectValue placeholder="মাস" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl border-2 border-primary/5 shadow-xl max-h-[300px]">
-                {months.map(m => (
-                  <SelectItem key={m.value} value={m.value} className="font-bold">
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        {useCustomFilter ? (
+          <Card className="bg-white p-4 rounded-2xl border-2 border-primary/5 shadow-sm space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label className="text-[10px] font-black uppercase text-muted-foreground">শুরু</Label>
+                <Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="h-9 text-xs font-bold rounded-xl" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[10px] font-black uppercase text-muted-foreground">শেষ</Label>
+                <Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="h-9 text-xs font-bold rounded-xl" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-black uppercase text-muted-foreground">ক্যাটাগরি</Label>
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="h-9 text-xs font-bold rounded-xl">
+                  <SelectValue placeholder="সব ক্যাটাগরি" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value="all">সব ক্যাটাগরি</SelectItem>
+                  {allCategories.map(cat => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <div className="flex items-center bg-white p-1 rounded-2xl border-2 border-primary/5 shadow-sm">
+              <CalendarIcon className="w-4 h-4 text-primary ml-2 hidden sm:block" />
+              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <SelectTrigger className="border-none shadow-none focus:ring-0 font-bold text-sm h-10">
+                  <SelectValue placeholder="মাস" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-2 border-primary/5 shadow-xl max-h-[300px]">
+                  {months.map(m => (
+                    <SelectItem key={m.value} value={m.value} className="font-bold">
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center bg-white p-1 rounded-2xl border-2 border-primary/5 shadow-sm">
+              <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger className="border-none shadow-none focus:ring-0 font-bold text-sm h-10">
+                  <SelectValue placeholder="সাল" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-2 border-primary/5 shadow-xl max-h-[300px]">
+                  {years.map(year => (
+                    <SelectItem key={year} value={year} className="font-bold">
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-
-          {/* বছর সিলেকশন */}
-          <div className="flex items-center bg-white p-1 rounded-2xl border-2 border-primary/5 shadow-sm">
-            <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="border-none shadow-none focus:ring-0 font-bold text-sm h-10">
-                <SelectValue placeholder="সাল" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl border-2 border-primary/5 shadow-xl max-h-[300px]">
-                {years.map(year => (
-                  <SelectItem key={year} value={year} className="font-bold">
-                    {year}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        )}
       </div>
 
       <Card className="bg-white border-none shadow-2xl rounded-[2.5rem] overflow-hidden border-2 border-primary/5">

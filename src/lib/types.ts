@@ -10,6 +10,8 @@ export interface Transaction {
   purpose: string;
   source: string;
   createdAt: number;
+  receiptUrl?: string;
+  isShared?: boolean;
 }
 
 export interface Loan {
@@ -21,6 +23,8 @@ export interface Loan {
   dueDate?: string;
   note: string;
   createdAt: number;
+  installmentAmount?: number;
+  isShared?: boolean;
 }
 
 export interface UserSettings {

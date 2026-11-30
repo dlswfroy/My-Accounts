@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTransactions } from '@/components/providers/TransactionProvider';
 import { Card } from '@/components/ui/card';
-import { Wallet, ArrowUpCircle, HandCoins, AlertTriangle, Info, Loader2, Clock, Calendar as CalendarIcon, PieChart as PieChartIcon, BarChart as BarChartIcon, Activity, Target } from 'lucide-react';
+import { Wallet, ArrowUpCircle, HandCoins, AlertTriangle, Info, Loader2, Clock, Calendar as CalendarIcon, PieChart as PieChartIcon, BarChart as BarChartIcon, Activity, Target, Users } from 'lucide-react';
 import { differenceInDays, format } from 'date-fns';
 import { bn } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -224,7 +224,10 @@ export default function Dashboard() {
                     <div className="pl-5 w-full">
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <AlertTitle className="font-black text-sm text-primary uppercase">ঋণ পরিশোধ: {loan.personName}</AlertTitle>
+                          <AlertTitle className="font-black text-sm text-primary uppercase">
+                            ঋণ পরিশোধ: {loan.personName} 
+                            {loan.isShared && <Users className="inline w-3 h-3 ml-2" />}
+                          </AlertTitle>
                           <AlertDescription className="text-[10px] font-black text-muted-foreground uppercase">
                             বাকি: {settings.currency}{(loan.totalAmount - loan.paidAmount).toLocaleString()}
                           </AlertDescription>

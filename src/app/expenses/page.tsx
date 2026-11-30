@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Trash2, Tag, ShoppingCart } from 'lucide-react';
+import { Plus, Trash2, Tag, ShoppingCart, Image as ImageIcon, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { 
   AlertDialog, 
@@ -21,6 +21,7 @@ import {
   AlertDialogTrigger 
 } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { format } from 'date-fns';
 import { bn } from 'date-fns/locale';
 
@@ -31,7 +32,9 @@ export default function MyExpenses() {
     amount: '',
     category: '',
     purpose: '',
-    date: format(new Date(), 'yyyy-MM-dd')
+    date: format(new Date(), 'yyyy-MM-dd'),
+    receiptUrl: '',
+    isShared: false
   });
 
   const expenseTransactions = transactions.filter(t => t.type === 'expense');
@@ -46,14 +49,18 @@ export default function MyExpenses() {
       category: formData.category,
       purpose: formData.purpose,
       date: formData.date,
-      source: ''
+      source: '',
+      receiptUrl: formData.receiptUrl,
+      isShared: formData.isShared
     });
 
     setFormData({
       amount: '',
       category: '',
       purpose: '',
-      date: format(new Date(), 'yyyy-MM-dd')
+      date: format(new Date(), 'yyyy-MM-dd'),
+      receiptUrl: '',
+      isShared: false
     });
     setIsDialogOpen(false);
   };
@@ -114,6 +121,29 @@ export default function MyExpenses() {
                 />
               </div>
               <div className="space-y-2">
+                <Label htmlFor="receiptUrl">রসিদ/ভাউচার ইউআরএল (ঐচ্ছিক)</Label>
+                <div className="relative">
+                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input 
+                    id="receiptUrl" 
+                    placeholder="https://image-link.com" 
+                    className="pl-9"
+                    value={formData.receiptUrl}
+                    onChange={e => setFormData({...formData, receiptUrl: e.target.value})}
+                  />
+                </div>
+              </div>
+              <div className="flex items-center space-x-2 py-2">
+                <Checkbox 
+                  id="isShared" 
+                  checked={formData.isShared} 
+                  onCheckedChange={(checked) => setFormData({...formData, isShared: checked as boolean})} 
+                />
+                <Label htmlFor="isShared" className="flex items-center gap-2 cursor-pointer">
+                  <Users className="w-4 h-4 text-muted-foreground" /> শেয়ার্ড ক্যাশবুক (Shared)
+                </Label>
+              </div>
+              <div className="space-y-2">
                 <Label htmlFor="date">তারিখ</Label>
                 <Input 
                   id="date" 
@@ -134,13 +164,17 @@ export default function MyExpenses() {
       <div className="space-y-3">
         {expenseTransactions.length > 0 ? (
           expenseTransactions.map((t) => (
-            <div key={t.id} className="group flex items-center justify-between p-4 bg-white rounded-2xl shadow-sm hover:shadow-md transition-all">
+            <div key={t.id} className="group flex items-center justify-between p-4 bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-transparent hover:border-primary/20">
               <div className="flex items-center gap-4">
                 <div className="p-2 bg-primary/10 text-primary rounded-xl">
                   <ShoppingCart className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">{t.category}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-sm">{t.category}</p>
+                    {t.isShared && <Users className="w-3 h-3 text-primary" />}
+                    {t.receiptUrl && <ImageIcon className="w-3 h-3 text-muted-foreground" />}
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     {format(new Date(t.date), 'dd MMMM, yyyy', { locale: bn })}
                     {t.purpose && ` • ${t.purpose}`}
