@@ -10,7 +10,7 @@ import { format, parseISO, isWithinInterval, startOfMonth, endOfMonth } from 'da
 import { bn } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export default function CashbookPage() {
   const { transactions, loans, settings, isLoading } = useTransactions();
@@ -305,6 +305,9 @@ export default function CashbookPage() {
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="max-w-[95vw] sm:max-w-[500px] p-0 overflow-hidden rounded-2xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>রসিদ প্রিভিউ</DialogTitle>
+          </DialogHeader>
           {selectedImage && (
             <div className="relative">
               <img src={selectedImage} alt="Receipt" className="w-full h-auto max-h-[80vh] object-contain" />

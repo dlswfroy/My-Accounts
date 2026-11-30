@@ -311,6 +311,9 @@ export default function MyExpenses() {
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="max-w-[95vw] sm:max-w-[500px] p-0 overflow-hidden rounded-2xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>রসিদ প্রিভিউ</DialogTitle>
+          </DialogHeader>
           {selectedImage && (
             <div className="relative">
               <img src={selectedImage} alt="Receipt" className="w-full h-auto max-h-[80vh] object-contain" />
